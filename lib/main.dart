@@ -1,19 +1,18 @@
+import 'dart:developer';
+
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 
-// Hàm xử lý khi app đang ở background
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   await Firebase.initializeApp();
-  print('🔙 [Background] Message: ${message.messageId}');
 }
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
 
-  // Đăng ký background handler
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
   runApp(const MyApp());
@@ -52,11 +51,10 @@ class _NotificationPageState extends State<NotificationPage> {
     setState(() {
       _token = token ?? 'No token';
     });
-    print('✅ FCM Token: $_token');
+    log('✅ FCM Token: $_token');
 
-    // Khi app đang foreground
     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-      print('📬 Foreground message: ${message.notification?.title}');
+      log('📬 Foreground message: ${message.notification?.title}');
       final snackBar = SnackBar(
         content: Text(
           '🔔 ${message.notification?.title ?? ''}: ${message.notification?.body ?? ''}',
@@ -65,12 +63,10 @@ class _NotificationPageState extends State<NotificationPage> {
       ScaffoldMessenger.of(context).showSnackBar(snackBar);
     });
 
-    // Khi app đang background và user nhấn vào thông báo
     FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
-      print('📲 Notification clicked: ${message.notification?.title}');
+      log('📲 Notification clicked: ${message.notification?.title}');
     });
 
-    // Khi app bị kill và được mở lên từ thông báo
     RemoteMessage? initialMessage = await messaging.getInitialMessage();
     if (initialMessage != null) {
       print(
